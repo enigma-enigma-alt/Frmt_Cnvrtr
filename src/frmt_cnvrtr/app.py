@@ -10,6 +10,7 @@ from pathlib import Path
 from frmt_cnvrtr import APP_ID, APP_NAME, __version__
 
 SELFTEST_FLAG = "--selftest-convert"
+SELFTEST_UPDATE_FLAG = "--selftest-update"
 
 
 def _set_windows_app_id() -> None:
@@ -51,11 +52,26 @@ def _selftest(args: list[str]) -> int:
     return 0 if data["status"] == "ok" else 1
 
 
+def _selftest_update(args: list[str]) -> int:
+    """Hidden diagnostic: FrmtCnvrtr.exe --selftest-update RESULT.json (checks HTTPS works)."""
+    from dataclasses import asdict
+
+    from frmt_cnvrtr.core import updater
+
+    if not args:
+        return 2
+    result = updater.check()
+    Path(args[0]).write_text(json.dumps(asdict(result)), encoding="utf-8")
+    return 0 if result.status != "error" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     multiprocessing.freeze_support()  # needed for background workers in the packaged exe
     argv = list(sys.argv if argv is None else argv)
     if SELFTEST_FLAG in argv:
         return _selftest(argv[argv.index(SELFTEST_FLAG) + 1:])
+    if SELFTEST_UPDATE_FLAG in argv:
+        return _selftest_update(argv[argv.index(SELFTEST_UPDATE_FLAG) + 1:])
     _set_windows_app_id()
 
     from PySide6.QtWidgets import QApplication
@@ -89,4 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     if files:
         window.add_files([Path(f) for f in files])
     window.show()
+    from PySide6.QtCore import QTimer
+
+    QTimer.singleShot(2500, window.check_for_updates_automatically)  # after the window is up
     return app.exec()

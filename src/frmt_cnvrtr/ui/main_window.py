@@ -27,10 +27,12 @@ from frmt_cnvrtr.core.formats import FORMATS, all_extensions, detect
 from frmt_cnvrtr.core.registry import Option
 from frmt_cnvrtr.settings import Settings, save_settings
 from frmt_cnvrtr.ui import theme
+from frmt_cnvrtr.ui.about_dialog import AboutDialog
 from frmt_cnvrtr.ui.drop_zone import DropZone
 from frmt_cnvrtr.ui.icons import app_icon
 from frmt_cnvrtr.ui.options_panel import OptionsPanel
 from frmt_cnvrtr.ui.queue_view import FileQueue
+from frmt_cnvrtr.ui.update_ui import UpdateBanner, UpdateChecker, open_release_page
 from frmt_cnvrtr.ui.worker import ConvertWorker, Job, start_worker
 
 QUALITY_LABEL = {"high": "best quality", "good": "good quality", "medium": "approximate layout",
@@ -55,6 +57,8 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(600, 520)
         self.resize(720, 620)
 
+        self.update_checker = UpdateChecker(self)
+        self.update_checker.finished.connect(self._on_update_result)
         self._build_menu()
         self._build_body()
         self._restore_geometry()
@@ -92,9 +96,15 @@ class MainWindow(QMainWindow):
             theme_menu.addAction(act)
 
         help_menu = bar.addMenu("&Help")
-        self.act_updates = QAction("Check for &updates", self)
+        self.act_updates = QAction("Check for &updates now", self)
         self.act_updates.triggered.connect(self.check_for_updates)
         help_menu.addAction(self.act_updates)
+        self.act_auto_updates = QAction("Check for updates &automatically", self, checkable=True)
+        self.act_auto_updates.setChecked(self.settings.check_updates)
+        self.act_auto_updates.setToolTip("When on, the app asks GitHub for the newest version number "
+                                         "at start-up. Nothing else is sent.")
+        self.act_auto_updates.toggled.connect(self._set_auto_updates)
+        help_menu.addAction(self.act_auto_updates)
         help_menu.addSeparator()
         act_about = QAction(f"&About {APP_NAME}", self)
         act_about.triggered.connect(self.show_about)
@@ -105,6 +115,10 @@ class MainWindow(QMainWindow):
         root = QVBoxLayout(central)
         root.setContentsMargins(20, 16, 20, 12)
         root.setSpacing(10)
+
+        self.update_banner = UpdateBanner()
+        self.update_banner.skip_requested.connect(self._skip_version)
+        root.addWidget(self.update_banner)
 
         self.drop_zone = DropZone()
         self.drop_zone.files_dropped.connect(self.add_files)
@@ -547,15 +561,55 @@ class MainWindow(QMainWindow):
 
     # ----- help -----------------------------------------------------------
     def check_for_updates(self) -> None:
-        # Implemented in milestone (g).
-        QMessageBox.information(self, APP_NAME, "Update checking arrives in a later version.")
+        """Help → Check for updates now."""
+        self.statusBar().showMessage("Checking for a new version…")
+        self.update_checker.start(manual=True)
+
+    def check_for_updates_automatically(self) -> None:
+        """Called shortly after start-up; does nothing if switched off."""
+        if self.settings.check_updates:
+            self.update_checker.start(manual=False)
+
+    def _set_auto_updates(self, on: bool) -> None:
+        self.settings.check_updates = on
+        self._persist()
+
+    def _skip_version(self, version: str) -> None:
+        self.settings.extra["skipped_version"] = version
+        self._persist()
+
+    def _on_update_result(self, result, manual: bool) -> None:
+        self.last_update_result = result
+        if manual:
+            self.statusBar().clearMessage()
+        if result.status == "newer":
+            if manual or result.latest != self.settings.extra.get("skipped_version"):
+                self.update_banner.show_update(result)
+            if manual:
+                box = QMessageBox(self)
+                box.setIcon(QMessageBox.Icon.Information)
+                box.setWindowTitle(APP_NAME)
+                box.setText(f"Version {result.latest} is available (you have {__version__}).\n\n"
+                            "Open the release page to download the new installer?")
+                open_btn = box.addButton("Open release page", QMessageBox.ButtonRole.AcceptRole)
+                box.addButton("Not now", QMessageBox.ButtonRole.RejectRole)
+                open_btn.clicked.connect(lambda: open_release_page(result.url))
+                self._exec(box)
+            return
+        if not manual:
+            return  # automatic checks stay silent unless there is news
+        if result.status == "current":
+            self._info(f"You have the latest version ({__version__}).")
+        elif result.status == "no_releases":
+            self._info("No versions have been published on GitHub yet.")
+        else:
+            self._info(f"Couldn't check for updates. {result.error}")
 
     def show_about(self) -> None:
-        # Full About box with licences arrives in milestone (g).
-        QMessageBox.about(
-            self, f"About {APP_NAME}",
-            f"<b>{APP_NAME}</b> {__version__}<br>Converts files between formats, offline.",
-        )
+        dialog = AboutDialog(self)
+        self.last_about = dialog
+        if self.interactive:
+            dialog.exec()
 
     # ----- persistence ----------------------------------------------------
     def _restore_geometry(self) -> None:

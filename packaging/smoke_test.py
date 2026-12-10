@@ -69,6 +69,14 @@ def main(exe: str, work: str) -> int:
             if result.get("details"):
                 print(result["details"])
     print(f"Smoke test: {len(CASES) - failures} of {len(CASES)} conversions worked in the packaged app.")
+    # Update check (needs internet, so it only informs and never fails the build).
+    update_file = work_dir / "update.json"
+    try:
+        subprocess.run([exe, "--selftest-update", str(update_file)], timeout=60, check=False)
+        update = json.loads(update_file.read_text(encoding="utf-8"))
+        print(f"  Update check from the packaged app: {update['status']} {update.get('error', '')}")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        print(f"  Update check from the packaged app could not run: {exc}")
     return 1 if failures else 0
 
 

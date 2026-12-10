@@ -103,6 +103,7 @@ def stylesheet(dark: bool) -> str:
     }}
     #DropZone[hover="true"] {{ border-color: {accent}; background: {zone_hover}; }}
     #DropZoneTitle {{ font-size: 13pt; font-weight: 600; }}
+    #UpdateBanner {{ background: {zone_hover}; border: 1px solid {accent}; border-radius: 8px; }}
     #Muted {{ color: {muted}; }}
     QPushButton {{
         padding: 6px 14px; border-radius: 6px; border: 1px solid {border};
