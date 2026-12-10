@@ -1,0 +1,64 @@
+FRMT CNVRTR - END-USER LICENSE AGREEMENT
+
+Copyright (c) 2026 Enigma. All rights reserved.
+
+This End-User License Agreement ("Agreement") applies to the Frmt Cnvrtr
+software, including its executable files, installer, source code, artwork and
+documentation (together, the "Software"). By installing, copying or using the
+Software you agree to this Agreement. If you do not agree, do not install or
+use the Software.
+
+1. LICENSE GRANT
+   The copyright holder grants you a free, non-exclusive, non-transferable,
+   revocable license to install and use unmodified copies of the official
+   Software binaries, as published by the copyright holder, for personal or
+   commercial purposes.
+
+2. RESTRICTIONS
+   Except as expressly permitted in Section 1 or required by applicable law,
+   you may NOT:
+   a) modify, adapt, translate or create derivative works of the Software or
+      its source code;
+   b) reverse engineer, decompile or disassemble the Software, except to the
+      extent applicable law expressly permits this despite this limitation;
+   c) copy, redistribute, publish, share, rent, lease, lend, sublicense, sell
+      or resell the Software or its source code, in whole or in part, whether
+      free of charge or for a fee;
+   d) remove or alter any copyright notice, license text or attribution.
+
+3. SOURCE CODE IS VISIBLE FOR TRANSPARENCY ONLY
+   The source code may be published in a public repository so that people can
+   inspect what the Software does. Being able to view the source code does not
+   grant any right to use, copy, modify or distribute it beyond Section 1.
+
+4. THIRD-PARTY COMPONENTS
+   The Software includes third-party components licensed under their own
+   terms, listed in THIRD_PARTY_NOTICES.md. Those terms apply to those
+   components and take precedence over this Agreement where they conflict;
+   nothing in this Agreement limits any right a third-party license grants
+   you for that component (for example, your right under the GNU LGPL to
+   replace an LGPL-licensed library with a modified version).
+
+5. OWNERSHIP
+   The Software is licensed, not sold. The copyright holder keeps all rights,
+   title and interest not expressly granted in this Agreement.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. ALWAYS KEEP A COPY
+   OF YOUR ORIGINAL FILES.
+
+7. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE COPYRIGHT
+   HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES (INCLUDING LOSS OF DATA) OR OTHER
+   LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS
+   USE.
+
+8. TERMINATION
+   This license ends automatically if you break any of its terms. You must
+   then stop using the Software and delete all copies.
+
+9. CONTACT
+   For permissions beyond this Agreement, contact the copyright holder via the
+   project page: https://github.com/enigma-enigma-alt/Frmt_Cnvrtr
