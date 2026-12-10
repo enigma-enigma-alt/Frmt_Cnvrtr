@@ -12,4 +12,5 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 @cache
 def app_icon() -> QIcon:
-    return QIcon(str(ASSETS / "icon.svg"))
+    ico = ASSETS / "icon.ico"
+    return QIcon(str(ico if ico.exists() else ASSETS / "icon.svg"))
