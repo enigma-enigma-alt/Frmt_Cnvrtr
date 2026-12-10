@@ -1,0 +1,65 @@
+# Runs on every pull request into main (and every push to dev):
+#  1. "test"    - all automated tests and the code-style check
+#  2. "package" - builds the real app and converts 16 sample files with it
+# The app built by step 2 can be downloaded from the run's page for 7 days ("Artifacts").
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install libraries
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Code style check
+        run: python -m ruff check .
+
+      - name: Automated tests
+        run: python -m pytest -q -p no:cacheprovider
+
+  package:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Build the app and check it converts files
+        shell: pwsh
+        run: .\build.ps1 -SkipTests -SkipInstaller
+
+      - name: Keep the portable app for testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrmtCnvrtr-portable-${{ github.sha }}
+          path: dist/*-portable.zip
+          retention-days: 7

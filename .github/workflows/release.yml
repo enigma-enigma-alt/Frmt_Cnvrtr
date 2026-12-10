@@ -1,0 +1,55 @@
+# Publishes a release when a version tag such as v1.0.0 is pushed.
+# It builds and tests the app, makes the installer and portable zip, and creates a
+# GitHub Release with those files and that version's notes from CHANGELOG.md.
+# See docs/RELEASING.md for the steps.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write  # needed to create the release
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Check the tag matches the app version
+        run: python tools/release_tools.py check-version "$env:TAG"
+
+      - name: Install Inno Setup (makes the installer)
+        run: choco install innosetup --no-progress -y
+
+      - name: Test, build and package
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Write release notes
+        run: python tools/release_tools.py notes "$env:TAG" build\release-notes.md
+
+      - name: Publish the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:TAG.TrimStart("v")
+          $files = @("dist\FrmtCnvrtr-$version-setup.exe", "dist\FrmtCnvrtr-$version-portable.zip", "dist\SHA256SUMS.txt")
+          $ghArgs = @("release", "create", $env:TAG) + $files + @("--title", "Frmt Cnvrtr $version", "--notes-file", "build\release-notes.md", "--verify-tag")
+          if ($version -match '(a|b|rc)\d*$') { $ghArgs += "--prerelease" }  # test versions like 1.1.0rc1
+          gh @ghArgs
+          if ($LASTEXITCODE -ne 0) { throw "Creating the release failed." }
