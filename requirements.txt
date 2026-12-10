@@ -2,3 +2,5 @@
 # Every entry must also be listed in THIRD_PARTY_NOTICES.md.
 PySide6-Essentials==6.12.1
 shiboken6==6.12.1
+Pillow==13.0.0
+pypdfium2==5.15.2
