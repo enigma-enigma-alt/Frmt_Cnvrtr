@@ -12,7 +12,9 @@ files are never uploaded anywhere.
 
 ## Features (planned for version 1)
 
-- Drag and drop one file or many; a batch list shows progress for each file.
+- Drag and drop one file, many files or a whole folder; a batch list shows progress for each file.
+- Optional quality and size settings (JPEG/WEBP quality, resize, PDF resolution and pages) with
+  sensible defaults.
 - Documents: PDF, Word (DOCX), Markdown, plain text, HTML.
 - Images: PNG, JPEG, WEBP, BMP, TIFF, and images ↔ PDF.
 - Spreadsheets and slides: Excel (XLSX) ↔ CSV, PowerPoint (PPTX) → PDF/text.

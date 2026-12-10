@@ -28,4 +28,8 @@ One line per decision, newest at the bottom.
 - 2026-12-11 — **PowerPoint → PDF is a "handout", not a visual copy**: drawing slides exactly needs LibreOffice. The app always warns about this.
 - 2026-12-11 — **No warning for things that are always true** (e.g. "charts aren't included"): those are shown as a hint next to the format instead, so real warnings stand out.
 - 2026-12-11 — **defusedxml is bundled** so openpyxl reads Excel XML safely (it uses it automatically when present).
+- 2026-12-11 — **Up to 3 conversions at once** (half the CPU cores, at most 3): faster batches while the PC stays responsive and memory use stays moderate.
+- 2026-12-11 — **Batch list draws its progress bars itself** (an item delegate) rather than one widget per row, so lists of thousands of files stay fast.
+- 2026-12-11 — **Options are remembered per output format**, with "Reset to defaults"; the panel starts collapsed so beginners never need it.
+- 2026-12-11 — **Dark theme uses slightly lighter input fields than the window**, the usual dark-mode convention, so boxes and radio buttons are visible.
 - 2026-12-11 — **Scanned PDFs**: to TXT/MD/HTML → clear error (no OCR yet); to DOCX → each page added as a picture, with a warning.

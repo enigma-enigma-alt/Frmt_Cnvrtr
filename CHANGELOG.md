@@ -21,3 +21,11 @@ All notable changes to Frmt Cnvrtr are listed here.
 - Excel (XLSX) ↔ CSV, and Excel/CSV → PDF, HTML and Markdown tables.
 - PowerPoint (PPTX) → text, Markdown, HTML and PDF handouts (with speaker notes).
 - PDF → PowerPoint (each page as a picture slide).
+- Batch list: when several files are added, each gets a row with its status (✓ / ⚠ / ✗) and its own
+  progress bar; "Convert All", remove with Delete or right-click, double-click to show the result.
+- Up to 3 files are converted at the same time on multi-core PCs.
+- Dropping a folder adds the supported files inside it.
+- "More options" panel with only the settings that matter for the chosen conversion (quality,
+  resize, resolution, pages, page size, CSV separator, speaker notes); remembered between runs,
+  with "Reset to defaults".
+- Clearer radio buttons and input fields in dark mode.
