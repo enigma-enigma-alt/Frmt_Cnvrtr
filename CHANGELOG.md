@@ -4,6 +4,12 @@ All notable changes to Frmt Cnvrtr are listed here.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+First public release. Converts documents, images, spreadsheets and slides entirely on your PC.
+Every supported conversion, its quality and its limits are listed in
+[the conversion matrix](https://github.com/enigma-enigma-alt/Frmt_Cnvrtr/blob/main/docs/CONVERSION_MATRIX.md).
+
 ### Added
 - Main window with a drag-and-drop area, "Convert to" list and output-folder choice.
 - Light and dark theme that follows Windows by default, with a manual choice under View → Theme
