@@ -11,6 +11,7 @@ htmlcov/
 
 # Build output (created by build.ps1 / GitHub Actions; never commit)
 build/
+!packaging/**
 dist/
 installer/Output/
 *.exe
@@ -29,3 +30,4 @@ desktop.ini
 *.prompt.md
 prompt*.md
 .local/
+dist-*/
