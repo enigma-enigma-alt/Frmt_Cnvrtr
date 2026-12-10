@@ -34,3 +34,10 @@ All notable changes to Frmt Cnvrtr are listed here.
   files right-clicked together open in one window. Removed again on uninstall.
 - App icon.
 - One-command build (`build.ps1`) that tests the packaged app before making the installer.
+- Update check: shortly after start-up the app asks GitHub for the newest version and, if there is
+  one, shows a slim notice with "See what's new" (opens the release page in your browser) and
+  "Skip this version". Nothing is downloaded or installed automatically. Works quietly offline,
+  can be run by hand (Help → Check for updates now) and switched off (Help → Check for updates
+  automatically).
+- About box with version, license summary, the full license, the third-party notices, and a
+  button that opens the folder with every included library's license text.

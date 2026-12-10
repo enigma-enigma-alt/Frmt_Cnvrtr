@@ -46,6 +46,16 @@ Tick each box on a **clean Windows 10 or 11 PC** using the installed app.
 - [ ] A scanned PDF → text gives a clear "scanned pages / OCR" message, not an empty file.
 - [ ] A password-protected PDF gives a clear message.
 
+## Updates and About
+- [ ] Help → Check for updates now says "latest version" (or "No versions published yet").
+- [ ] With the internet off, Help → Check for updates now says it couldn't reach GitHub;
+      starting the app offline shows no error at all.
+- [ ] After publishing a newer release, starting an older version shows the "new version" notice;
+      "See what's new" opens the release page in the browser; "Skip this version" hides it on
+      the next start too.
+- [ ] Unticking Help → Check for updates automatically is remembered after restart.
+- [ ] Help → About shows the right version; License, Third-party notices and License files… open.
+
 ## Offline and privacy
 - [ ] With Wi-Fi off / network cable unplugged, all conversions still work.
 - [ ] An HTML file with online images converts with a note that online images were left out.

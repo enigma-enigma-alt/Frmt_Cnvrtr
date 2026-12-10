@@ -38,4 +38,8 @@ One line per decision, newest at the bottom.
 - 2026-12-11 — **Build proves itself**: build.ps1 converts 16 sample files with the packaged exe (hidden `--selftest-convert` switch) before making the installer. This caught a missing-modules bug the normal tests couldn't.
 - 2026-12-11 — **The Qt LGPL/GPL texts are stored in the repo** (packaging/licenses) because the Qt package itself only ships its commercial license text.
 - 2026-12-11 — **Settings are kept on uninstall**, like most Windows apps; the build guide says how to remove them.
+- 2026-12-11 — **Update check uses GitHub's public "latest release" API with no account or token**; the only data sent is a generic "FrmtCnvrtr/<version>" user agent, which GitHub requires.
+- 2026-12-11 — **If the API is rate-limited** (60 requests/hour per connection, easily used up on shared office networks — it happened while building this), the app asks the github.com release page instead, which redirects to the newest release.
+- 2026-12-11 — **Only this project's own release pages are ever opened**; any other link in GitHub's answer is replaced with the releases page.
+- 2026-12-11 — **Automatic checks are silent unless there is a new version**; manual checks always answer. "Skip this version" only silences the automatic check.
 - 2026-12-11 — **Scanned PDFs**: to TXT/MD/HTML → clear error (no OCR yet); to DOCX → each page added as a picture, with a warning.

@@ -45,4 +45,7 @@ See [docs/BUILDING.md](docs/BUILDING.md).
 ## Privacy
 
 Frmt Cnvrtr collects no data and has no telemetry. Its only network use is the optional
-update check, which asks GitHub for the latest version number.
+update check: shortly after start-up it asks GitHub for the newest version number (nothing about
+you or your files is sent). If a newer version exists, a notice offers to open the release page in
+your browser — nothing is downloaded or installed automatically. Turn it off under
+**Help → Check for updates automatically**.
