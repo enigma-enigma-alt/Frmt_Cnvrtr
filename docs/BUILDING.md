@@ -37,6 +37,7 @@ When it says **Done**, the `dist` folder contains:
 | `FrmtCnvrtr-<version>-setup.exe` | The installer to give to people. |
 | `FrmtCnvrtr-<version>-portable.zip` | The app without installing: unzip it and double-click `FrmtCnvrtr.exe`. (No right-click menu.) |
 | `FrmtCnvrtr\` | The same app, unzipped. |
+| `SHA256SUMS.txt` | Checksums people can use to confirm their download is intact. |
 
 Faster variants:
 
@@ -57,11 +58,14 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 
 ## Releasing a new version
 
-1. Change the version number in `src/frmt_cnvrtr/__init__.py` (for example `1.0.1`).
-2. Add a section for it at the top of `CHANGELOG.md`.
-3. Build and run through `docs/MANUAL_TEST_CHECKLIST.md`.
-4. Publishing on GitHub is automated by the release workflow (see the README once milestone (h)
-   is merged).
+Publishing is automatic when you push a version tag; see [RELEASING.md](RELEASING.md).
+
+## Automatic checks on GitHub
+
+Every pull request into `main` runs the **Tests** workflow on GitHub's own Windows computers:
+the automated tests, the code-style check, and a full build of the app that converts 16 sample
+files. The app it built can be downloaded from the run's page (**Artifacts**) for 7 days, handy
+for trying a change before merging.
 
 ## What the installer does
 

@@ -41,3 +41,5 @@ All notable changes to Frmt Cnvrtr are listed here.
   automatically).
 - About box with version, license summary, the full license, the third-party notices, and a
   button that opens the folder with every included library's license text.
+- Automatic checks on GitHub for every pull request (tests, code style, packaged-app check) and
+  automatic publishing of the installer, portable zip and checksums when a version tag is pushed.

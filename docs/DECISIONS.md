@@ -42,4 +42,9 @@ One line per decision, newest at the bottom.
 - 2026-12-11 — **If the API is rate-limited** (60 requests/hour per connection, easily used up on shared office networks — it happened while building this), the app asks the github.com release page instead, which redirects to the newest release.
 - 2026-12-11 — **Only this project's own release pages are ever opened**; any other link in GitHub's answer is replaced with the releases page.
 - 2026-12-11 — **Automatic checks are silent unless there is a new version**; manual checks always answer. "Skip this version" only silences the automatic check.
+- 2026-12-11 — **GitHub Actions on Windows runners**: the test workflow runs tests, lint and a full packaged-app build on every PR to main; the release workflow runs on `v*` tags, refuses to publish if the tag and app version differ, and marks a/b/rc versions as pre-releases.
+- 2026-12-11 — **Release notes come from CHANGELOG.md** so there is one place to write them.
+- 2026-12-11 — **SHA256 checksums are published with every release.**
+- 2026-12-11 — **Dependabot updates only the GitHub Actions**, not Python libraries, so every new library version gets a licence check by a person.
+- 2026-12-11 — **Branch protection with 0 required approvals**: a single owner can't approve their own PR on GitHub; green checks are required instead.
 - 2026-12-11 — **Scanned PDFs**: to TXT/MD/HTML → clear error (no OCR yet); to DOCX → each page added as a picture, with a warning.
