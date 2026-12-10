@@ -21,3 +21,9 @@ mdurl==0.1.2
 markdownify==1.2.4
 beautifulsoup4==4.15.0
 soupsieve==4.1.4
+# Spreadsheets and slides
+openpyxl==3.1.5
+et_xmlfile==2.0.0
+defusedxml==0.7.1
+python-pptx==1.0.2
+XlsxWriter==3.3.5

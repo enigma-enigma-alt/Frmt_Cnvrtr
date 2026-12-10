@@ -195,3 +195,62 @@ def make_scanned_pdf(path: Path) -> Path:
     ImageDraw.Draw(im).rectangle((50, 50, 550, 120), fill="black")
     im.save(path, "PDF", resolution=72)
     return path
+
+
+# ---- spreadsheets and slides -------------------------------------------------
+
+def make_xlsx(path: Path) -> Path:
+    import datetime as dt
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Sales"
+    ws.append(["Region", "Amount", "Date", "Code", "Note"])
+    ws.append(["Zürich", 1200.5, dt.datetime(2026, 3, 1), "007", "a | pipe"])
+    ws.append(["North", 300, dt.datetime(2026, 3, 2, 14, 30), "123", "comma, inside"])
+    ws["G10"] = None  # used range larger than the data
+    second = wb.create_sheet("Costs 2026")
+    second.append(["Item", "Cost"])
+    second.append(["Rent", 900])
+    hidden = wb.create_sheet("Secret")
+    hidden.append(["hidden value"])
+    hidden.sheet_state = "hidden"
+    wb.save(str(path))
+    return path
+
+
+def make_csv(path: Path, delimiter=";", encoding="utf-8") -> Path:
+    rows = ["Region;Amount;Code", "Zürich;1200.5;007", "North;300;0123456789012345678", '"Semi;colon";5;x']
+    path.write_bytes(("\r\n".join(r.replace(";", delimiter) for r in rows) + "\r\n").encode(encoding))
+    return path
+
+
+def make_pptx(path: Path) -> Path:
+    from pptx import Presentation
+    from pptx.util import Inches
+
+    prs = Presentation()
+    s1 = prs.slides.add_slide(prs.slide_layouts[0])
+    s1.shapes.title.text = TITLE
+    s1.placeholders[1].text = f"Prepared in {UNICODE_WORD}"
+    s2 = prs.slides.add_slide(prs.slide_layouts[1])
+    s2.shapes.title.text = "Highlights"
+    body = s2.placeholders[1].text_frame
+    body.text = "First point"
+    p = body.add_paragraph()
+    p.text = "Nested point"
+    p.level = 1
+    body.add_paragraph().text = "Second point"
+    s2.notes_slide.notes_text_frame.text = "Remember to smile"
+    s3 = prs.slides.add_slide(prs.slide_layouts[5])
+    s3.shapes.title.text = "Numbers"
+    table = s3.shapes.add_table(2, 2, Inches(1), Inches(2), Inches(4), Inches(1)).table
+    for r, row in enumerate([("Region", "Sales"), ("North", "100")]):
+        for c, val in enumerate(row):
+            table.cell(r, c).text = val
+    logo = make_image(path.parent / "slide_logo.png", size=(120, 60))
+    s3.shapes.add_picture(str(logo), Inches(6), Inches(2))
+    prs.save(str(path))
+    return path

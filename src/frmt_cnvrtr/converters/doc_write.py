@@ -200,7 +200,8 @@ def ensure_qt_gui():
 MAX_IMAGE_WIDTH_PX = 640  # fits A4/Letter text width at Qt's 96 px per inch
 
 
-def write_pdf(doc: HtmlDoc, path: Path, ctx: Context, page_size: str = "a4") -> None:
+def write_pdf(doc: HtmlDoc, path: Path, ctx: Context, page_size: str = "a4",
+              landscape: bool = False, font_pt: int = 11) -> None:
     from PySide6.QtCore import QMarginsF, QUrl
     from PySide6.QtGui import QFont, QImage, QPageLayout, QPageSize, QPdfWriter, QTextDocument
 
@@ -231,7 +232,7 @@ def write_pdf(doc: HtmlDoc, path: Path, ctx: Context, page_size: str = "a4") -> 
 
     text_doc = QTextDocument()
     text_doc.setDefaultStyleSheet(PDF_CSS)
-    text_doc.setDefaultFont(QFont("Segoe UI", 11))
+    text_doc.setDefaultFont(QFont("Segoe UI", font_pt))
     for name, qimg in resources:
         text_doc.addResource(QTextDocument.ResourceType.ImageResource, QUrl(name), qimg)
     text_doc.setHtml(str(soup))
@@ -239,7 +240,8 @@ def write_pdf(doc: HtmlDoc, path: Path, ctx: Context, page_size: str = "a4") -> 
 
     writer = QPdfWriter(str(path))
     size_id = QPageSize.PageSizeId.Letter if page_size == "letter" else QPageSize.PageSizeId.A4
-    writer.setPageLayout(QPageLayout(QPageSize(size_id), QPageLayout.Orientation.Portrait,
+    orientation = QPageLayout.Orientation.Landscape if landscape else QPageLayout.Orientation.Portrait
+    writer.setPageLayout(QPageLayout(QPageSize(size_id), orientation,
                                      QMarginsF(15, 15, 15, 15), QPageLayout.Unit.Millimeter))
     writer.setTitle(doc.title or path.stem)
     from frmt_cnvrtr import APP_NAME

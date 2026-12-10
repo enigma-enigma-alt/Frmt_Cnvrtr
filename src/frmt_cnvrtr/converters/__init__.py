@@ -5,4 +5,5 @@ BUILTIN = [
     "images",
     "pdf_images",
     "documents",
+    "spreadsheets",
 ]
