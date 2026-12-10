@@ -51,8 +51,8 @@ def _palette(dark: bool) -> QPalette:
     p = QPalette()
     if dark:
         c = {
-            "window": "#1f2126", "base": "#16181c", "alt": "#24272d",
-            "text": "#e8eaed", "button": "#2a2d34", "mid": "#3a3e46",
+            "window": "#1f2126", "base": "#2b2e35", "alt": "#262930",
+            "text": "#e8eaed", "button": "#30333b", "mid": "#4a4f59",
             "disabled": "#7d828c", "accent": ACCENT_DARK, "hl_text": "#0d1117",
             "tooltip": "#2a2d34",
         }
@@ -94,6 +94,8 @@ def stylesheet(dark: bool) -> str:
     zone_bg = "#1a1c21" if dark else "#fbfcfd"
     zone_hover = "#22262e" if dark else "#eef3fd"
     muted = "#9aa0a8" if dark else "#5f6670"
+    indicator = "#9aa0a8" if dark else "#7a818b"
+    field = "#2b2e35" if dark else "#ffffff"
     return f"""
     QWidget {{ font-size: 10pt; }}
     #DropZone {{
@@ -110,6 +112,15 @@ def stylesheet(dark: bool) -> str:
         border: none; font-weight: 600; padding: 8px 22px;
     }}
     QPushButton#Primary:disabled {{ background: {border}; color: {muted}; }}
+    QRadioButton::indicator {{
+        width: 14px; height: 14px; border-radius: 8px;
+        border: 1px solid {indicator}; background: {field};
+    }}
+    QRadioButton::indicator:checked {{
+        width: 8px; height: 8px; border: 4px solid {accent}; background: {field};
+    }}
+    QRadioButton::indicator:disabled {{ border-color: {border}; }}
+    QRadioButton::indicator:checked:disabled {{ border-color: {muted}; }}
     """
 
 
