@@ -1,0 +1,4 @@
+# Tools used only while developing/testing. Not shipped inside the app.
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.7
