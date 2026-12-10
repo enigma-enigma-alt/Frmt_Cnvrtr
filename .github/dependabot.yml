@@ -1,0 +1,8 @@
+# Opens a pull request once a month when the GitHub Actions used by the workflows have new
+# versions. (Python libraries are updated by hand, so their licenses can be checked first.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
