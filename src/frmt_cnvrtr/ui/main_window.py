@@ -47,6 +47,7 @@ class MainWindow(QMainWindow):
         self.thread = None
         self.results: list = []
         self._fractions: list[float] = []
+        self._pending: list[Path] = []  # files sent while a conversion was running
         self.interactive = True  # tests switch this off to skip pop-up dialogs
         self.last_summary = ""
         self.setWindowTitle(APP_NAME)
@@ -263,6 +264,22 @@ class MainWindow(QMainWindow):
             self.settings.last_input_dir = str(self.files[-1].parent)
         self._files_changed()
 
+    def receive_files(self, paths: list[str]) -> None:
+        """Files handed over by another copy of the app (e.g. Explorer right-click)."""
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        if not paths:
+            return
+        if self.worker is not None:
+            self._pending.extend(Path(p) for p in paths)
+            self.statusBar().showMessage(
+                f"{len(self._pending)} file(s) will be added when the current conversion finishes.", 8000
+            )
+            return
+        self.add_files([Path(p) for p in paths])
+
     def remove_rows(self, rows: list[int]) -> None:
         if self.worker is not None:
             return
@@ -447,6 +464,9 @@ class MainWindow(QMainWindow):
         self.convert_btn.show()
         self._refresh()
         self._show_summary(cancelled)
+        if self._pending:
+            pending, self._pending = self._pending, []
+            self.add_files(pending)
 
     def _show_summary(self, cancelled: bool) -> None:
         results = [r for r in self.results if r is not None]
