@@ -36,3 +36,26 @@ def test_every_bundled_library_is_in_the_notices():
     aliases = {"pyside6-essentials": "pyside6", "beautifulsoup4": "beautiful soup"}
     missing = [n for n in names if aliases.get(n, n).replace("_", "-") not in notices.replace("_", "-")]
     assert not missing, f"add these to THIRD_PARTY_NOTICES.md: {missing}"
+
+
+def test_no_personal_name_in_project_files():
+    """The owner publishes as "Enigma"; their personal name must not appear anywhere."""
+    import re
+    import subprocess
+
+    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
+                           check=True).stdout.splitlines()
+    pattern = re.compile("parth" + "ib|sik" + "der", re.I)  # split so this file doesn't match itself
+    hits = []
+    for name in files:
+        path = ROOT / name
+        if path.suffix.lower() in (".png", ".ico", ".jpg"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        if pattern.search(text):
+            hits.append(name)
+    assert not hits, f"personal name found in: {hits}"
+    assert "Copyright (c) 2026 Enigma" in (ROOT / "LICENSE").read_text(encoding="utf-8")
