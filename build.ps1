@@ -7,6 +7,7 @@
     - FrmtCnvrtr-<version>-setup.exe     the installer
     - FrmtCnvrtr-<version>-portable.zip  the app as a folder, no installation needed
     - FrmtCnvrtr\                        the same app folder, unzipped
+    - SHA256SUMS.txt                     checksums people can use to verify the downloads
 
   Options:  -SkipTests       don't run the automated tests first
             -SkipInstaller   only build the app folder and the zip
@@ -22,7 +23,9 @@ function Check([string]$What) { if ($LASTEXITCODE -ne 0) { throw "$What failed (
 $py = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) {
     Step "Creating a private Python environment (.venv)"
-    py -3.13 -m venv .venv; Check "Creating the Python environment"
+    if (Get-Command py -ErrorAction SilentlyContinue) { py -3.13 -m venv .venv }
+    if (-not (Test-Path $py)) { python -m venv .venv }  # e.g. on GitHub's build machines
+    if (-not (Test-Path $py)) { throw "Couldn't create the Python environment. Is Python 3.13 installed?" }
 }
 
 Step "Installing the libraries the app needs"
@@ -60,6 +63,11 @@ if (-not $SkipInstaller) {
     if (-not $iscc) { throw "Inno Setup 6 is not installed. Install it with:  winget install JRSoftware.InnoSetup --scope user" }
     & $iscc /Q "/DAppVersion=$version" packaging\installer.iss; Check "Inno Setup"
 }
+
+Step "Writing checksums (SHA256SUMS.txt)"
+Get-ChildItem dist -File | Where-Object { $_.Extension -in ".exe", ".zip" } | ForEach-Object {
+    "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+} | Set-Content -Encoding ascii dist\SHA256SUMS.txt
 
 Step "Done"
 Get-ChildItem dist -File | ForEach-Object { "{0,-40} {1,8:N1} MB" -f $_.Name, ($_.Length / 1MB) }
