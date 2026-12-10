@@ -27,8 +27,16 @@ its known limits.
 
 ## Install
 
-Download the installer from the [Releases page](https://github.com/enigma-enigma-alt/Frmt_Cnvrtr/releases)
-(available from version 1.0). Nothing else needs to be installed.
+Download `FrmtCnvrtr-<version>-setup.exe` from the
+[Releases page](https://github.com/enigma-enigma-alt/Frmt_Cnvrtr/releases) and run it.
+No administrator rights and nothing else are needed. Prefer not to install? Download the
+`portable.zip`, unzip it anywhere and double-click `FrmtCnvrtr.exe`.
+
+If Windows shows "Windows protected your PC", click **More info → Run anyway** (the installer is
+not code-signed yet).
+
+After installing, right-click any supported file in Explorer and choose
+**Convert with Frmt Cnvrtr…** (on Windows 11: under *Show more options*).
 
 ## For developers
 

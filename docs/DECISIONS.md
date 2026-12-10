@@ -32,4 +32,10 @@ One line per decision, newest at the bottom.
 - 2026-12-11 — **Batch list draws its progress bars itself** (an item delegate) rather than one widget per row, so lists of thousands of files stay fast.
 - 2026-12-11 — **Options are remembered per output format**, with "Reset to defaults"; the panel starts collapsed so beginners never need it.
 - 2026-12-11 — **Dark theme uses slightly lighter input fields than the window**, the usual dark-mode convention, so boxes and radio buttons are visible.
+- 2026-12-11 — **Only one window at a time**: when several files are right-clicked, Windows starts the app once per file; later copies hand their files to the first window (named mutex + local socket) and exit.
+- 2026-12-11 — **Right-click menu via `SystemFileAssociations\<ext>\shell`** in the current user's registry (HKCU), written and removed by the installer: works without admin rights and never takes over which app opens a file type.
+- 2026-12-11 — **Windows 11 shows the entry under "Show more options"**: the new compact menu needs a signed MSIX package with a COM extension; not worth it for v1.
+- 2026-12-11 — **Build proves itself**: build.ps1 converts 16 sample files with the packaged exe (hidden `--selftest-convert` switch) before making the installer. This caught a missing-modules bug the normal tests couldn't.
+- 2026-12-11 — **The Qt LGPL/GPL texts are stored in the repo** (packaging/licenses) because the Qt package itself only ships its commercial license text.
+- 2026-12-11 — **Settings are kept on uninstall**, like most Windows apps; the build guide says how to remove them.
 - 2026-12-11 — **Scanned PDFs**: to TXT/MD/HTML → clear error (no OCR yet); to DOCX → each page added as a picture, with a warning.

@@ -29,3 +29,8 @@ All notable changes to Frmt Cnvrtr are listed here.
   resize, resolution, pages, page size, CSV separator, speaker notes); remembered between runs,
   with "Reset to defaults".
 - Clearer radio buttons and input fields in dark mode.
+- Windows installer (per-user, no administrator rights needed) and a portable zip.
+- "Convert with Frmt Cnvrtr…" in the Explorer right-click menu for all supported files; several
+  files right-clicked together open in one window. Removed again on uninstall.
+- App icon.
+- One-command build (`build.ps1`) that tests the packaged app before making the installer.

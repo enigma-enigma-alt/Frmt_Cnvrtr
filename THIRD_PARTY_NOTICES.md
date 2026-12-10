@@ -27,6 +27,12 @@ reproduced or linked below. This file ships with the app.
 | XlsxWriter | 3.3.5 | BSD-2-Clause | Required by python-pptx |
 | PDFium (inside pypdfium2) | 159.0.8149.0 | BSD-3-Clause, with bundled FreeType (FTL), libjpeg-turbo (IJG/BSD), libpng, libtiff, zlib, OpenJPEG (BSD-2), lcms2 (MIT), ICU (Unicode), HarfBuzz (MIT), Abseil (Apache-2.0) | Opening and rendering PDF pages |
 
+Packaging tool: the app's start-up program comes from **PyInstaller 6.22.3** (GPL-2.0 with a
+special exception that allows it to be used in closed-source programs). The installer is made
+with **Inno Setup** (Inno Setup License); neither changes this app's license.
+
+All license texts are included in the app folder under `licenses\`.
+
 ## GNU Lesser General Public License v3 (Qt for Python)
 
 Qt for Python is © The Qt Company Ltd. and is licensed under the GNU LGPL v3
