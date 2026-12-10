@@ -1,9 +1,12 @@
 import os
+import sys
 
 import pytest
 
-# Run Qt without showing windows, so tests work on build servers too.
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# Tests never show windows. On Windows we keep Qt's normal platform because its
+# "offscreen" mode can't find Windows fonts (PDF text would come out garbled).
+if sys.platform != "win32":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 @pytest.fixture(autouse=True)
@@ -26,8 +29,10 @@ def fail_on_qt_slot_errors(monkeypatch):
         raise value.with_traceback(tb)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def qapp():
+    """One full QApplication for the whole test run, created before anything else
+    (some converters create a lighter Qt object, which can't host windows)."""
     from PySide6.QtWidgets import QApplication
 
     app = QApplication.instance() or QApplication([])

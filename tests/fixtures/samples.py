@@ -50,3 +50,148 @@ def make_pdf(path: Path, pages=2, text="Hello PDF") -> Path:
         painter.fillRect(QRectF(10, 60, 80, 40), 0x3366CC)
     painter.end()
     return path
+
+
+# ---- documents ---------------------------------------------------------------
+
+TITLE = "Quarterly Report"
+UNICODE_WORD = "Zürich"
+
+MARKDOWN = f"""# {TITLE}
+
+Sales in **{UNICODE_WORD}** grew by *12 %*. See [the site](https://example.com).
+
+## Highlights
+
+- First point
+- Second point
+  - Nested point
+
+1. Step one
+2. Step two
+
+| Region | Sales |
+|---|---|
+| North | 100 |
+| South | 200 |
+
+```
+code block
+```
+
+![logo](logo.png)
+"""
+
+HTML = f"""<!DOCTYPE html><html><head><title>{TITLE}</title>
+<script>alert('x')</script><style>p {{ color: red }}</style></head>
+<body onload="evil()"><h1>{TITLE}</h1>
+<p>Sales in <b>{UNICODE_WORD}</b> grew. <a href="javascript:alert(1)">bad link</a></p>
+<ul><li>First point</li><li>Second point</li></ul>
+<table><tr><th>Region</th><th>Sales</th></tr><tr><td>North</td><td>100</td></tr></table>
+<img src="logo.png" alt="local logo">
+<img src="https://example.com/tracker.png" alt="remote">
+<img src="../outside.png" alt="outside">
+<iframe src="https://example.com"></iframe>
+</body></html>
+"""
+
+TEXT = f"""{TITLE}
+
+Sales in {UNICODE_WORD} grew by 12 %.
+This line belongs to the same paragraph.
+
+    Indented line kept.
+"""
+
+
+def make_txt(path: Path, encoding="utf-8") -> Path:
+    path.write_text(TEXT, encoding=encoding)
+    return path
+
+
+def make_md(path: Path) -> Path:
+    make_image(path.parent / "logo.png", size=(120, 60))
+    path.write_text(MARKDOWN, encoding="utf-8")
+    return path
+
+
+def make_html(path: Path) -> Path:
+    make_image(path.parent / "logo.png", size=(120, 60))
+    make_image(path.parent.parent / "outside.png", size=(10, 10))
+    path.write_text(HTML, encoding="utf-8")
+    return path
+
+
+def make_docx(path: Path) -> Path:
+    """A Word file built directly with python-docx."""
+    from docx import Document
+    from docx.shared import Inches
+
+    doc = Document()
+    doc.add_heading(TITLE, level=1)
+    p = doc.add_paragraph("Sales in ")
+    p.add_run(UNICODE_WORD).bold = True
+    p.add_run(" grew by 12 %.")
+    doc.add_heading("Highlights", level=2)
+    doc.add_paragraph("First point", style="List Bullet")
+    doc.add_paragraph("Second point", style="List Bullet")
+    t = doc.add_table(rows=2, cols=2)
+    for r, row in enumerate([("Region", "Sales"), ("North", "100")]):
+        for c, val in enumerate(row):
+            t.cell(r, c).text = val
+    logo = make_image(path.parent / "docx_logo.png", size=(120, 60))
+    doc.add_picture(str(logo), width=Inches(1.2))
+    doc.sections[0].header.paragraphs[0].text = "Confidential header"
+    doc.save(str(path))
+    return path
+
+
+def make_structured_pdf(path: Path, pages: int = 3) -> Path:
+    """A text PDF with a heading, paragraphs, bullets, a table and a footer on every page."""
+    from PySide6.QtCore import QMarginsF, QRectF
+    from PySide6.QtGui import QFont, QPageLayout, QPageSize, QPainter, QPdfWriter
+    from PySide6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+    writer = QPdfWriter(str(path))
+    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4),
+                                     QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))
+    writer.setResolution(72)
+    painter = QPainter(writer)
+    body = QFont("Arial", 11)
+    big = QFont("Arial", 22, QFont.Weight.Bold)
+    for n in range(pages):
+        if n:
+            writer.newPage()
+        y = 60
+        if n == 0:
+            painter.setFont(big)
+            painter.drawText(QRectF(60, y, 480, 30), TITLE)
+            y += 50
+        painter.setFont(body)
+        for line in (f"Sales in {UNICODE_WORD} grew by twelve percent this", "quarter across all regions.",
+                     "", "• First point", "• Second point", ""):
+            if line:
+                painter.drawText(QRectF(60, y, 480, 16), line)
+            y += 16
+        # simple ruled table
+        x0, rows, cw, rh = 60, [("Region", "Sales"), ("North", "100"), ("South", "200")], 120, 20
+        for r, row in enumerate(rows):
+            for c, val in enumerate(row):
+                rect = QRectF(x0 + c * cw, y + r * rh, cw, rh)
+                painter.drawRect(rect)
+                painter.drawText(rect.adjusted(4, 3, 0, 0), val)
+        y += len(rows) * rh + 20
+        painter.drawText(QRectF(60, y, 480, 16), f"Closing paragraph on page {n + 1}.")
+        painter.drawText(QRectF(60, 800, 480, 16), "ACME Corp internal")
+        painter.drawText(QRectF(500, 800, 60, 16), str(n + 1))
+    painter.end()
+    return path
+
+
+def make_scanned_pdf(path: Path) -> Path:
+    """A PDF that contains only a picture of a page (no text layer)."""
+    im = Image.new("RGB", (600, 800), "white")
+    ImageDraw.Draw(im).rectangle((50, 50, 550, 120), fill="black")
+    im.save(path, "PDF", resolution=72)
+    return path
