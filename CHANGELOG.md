@@ -9,3 +9,8 @@ All notable changes to Frmt Cnvrtr are listed here.
 - Light and dark theme that follows Windows by default, with a manual choice under View → Theme
   that is remembered.
 - Settings are remembered between runs (theme, output folder, window size and position).
+- Image conversions between PNG, JPEG, WEBP, BMP and TIFF, and images → PDF.
+- PDF → images (one image per page, or one multi-page TIFF).
+- "Convert to" shows only the formats that make sense for the added files, with a quality hint.
+- Progress bar and Cancel button; a summary at the end with clear warnings and an "Open folder" button.
+- Existing files are never overwritten; a " (1)" is added to the new file's name instead.
