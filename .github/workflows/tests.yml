@@ -58,7 +58,7 @@ jobs:
         run: .\build.ps1 -SkipTests -SkipInstaller
 
       - name: Keep the portable app for testing
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: FrmtCnvrtr-portable-${{ github.sha }}
           path: dist/*-portable.zip
