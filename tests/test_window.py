@@ -82,3 +82,113 @@ def test_failure_is_reported(qapp, tmp_path):
     _wait_until_idle(qapp, w)
     assert "broken.png" in w.last_summary and "could not be read" in w.last_summary
     w.close()
+
+
+# ---- milestone (e): batch list and options ---------------------------------------
+
+def test_queue_appears_for_several_files(qapp, tmp_path):
+    from fixtures.samples import make_image
+
+    w = MainWindow(Settings())
+    w.interactive = False
+    w.add_files([make_image(tmp_path / "one.png")])
+    assert not w.queue.isVisibleTo(w) and w.convert_btn.text() == "Convert"
+    w.add_files([make_image(tmp_path / "two.png"), make_image(tmp_path / "three.png")])
+    assert w.queue.isVisibleTo(w) and w.queue.topLevelItemCount() == 3
+    assert w.convert_btn.text() == "Convert All"
+    w.remove_rows([0])
+    assert [p.name for p in w.files] == ["two.png", "three.png"]
+    w.close()
+
+
+def test_dropping_a_folder_adds_its_supported_files(qapp, tmp_path):
+    from fixtures.samples import make_image
+
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    make_image(folder / "a.png")
+    make_image(folder / "b.jpg")
+    (folder / "notes.xyz").write_text("x")
+    w = MainWindow(Settings())
+    w.interactive = False
+    w.add_files([folder])
+    assert sorted(p.name for p in w.files) == ["a.png", "b.jpg"]
+    w.close()
+
+
+def test_options_panel_shows_relevant_options(qapp, tmp_path):
+    from fixtures.samples import make_image, make_pdf
+
+    w = MainWindow(Settings())
+    w.interactive = False
+    w.add_files([make_image(tmp_path / "a.png")])
+    w.format_combo.setCurrentIndex(w.format_combo.findData("jpeg"))
+    assert set(w.options_panel.values()) == {"quality", "resize_percent", "max_side"}
+    w.format_combo.setCurrentIndex(w.format_combo.findData("bmp"))
+    assert "quality" not in w.options_panel.values()
+    w.clear_files()
+    w.add_files([make_pdf(tmp_path / "d.pdf")])
+    w.format_combo.setCurrentIndex(w.format_combo.findData("png"))
+    assert set(w.options_panel.values()) == {"dpi", "pages"}
+    assert w.options_panel.values()["dpi"] == 150
+    w.close()
+
+
+def test_batch_with_options_statuses_and_memory(qapp, tmp_path):
+    from PIL import Image
+
+    srcs = []
+    for i in range(4):
+        p = tmp_path / f"noise {i}.png"
+        Image.effect_noise((200, 200), 60).convert("RGB").save(p)
+        srcs.append(p)
+    bad = tmp_path / "broken.png"
+    bad.write_bytes(b"not an image")
+    w = MainWindow(Settings())
+    w.interactive = False
+    w.add_files([*srcs, bad])
+    w.format_combo.setCurrentIndex(w.format_combo.findData("jpeg"))
+    w.options_panel.widget("quality").setValue(15)
+    w.options_panel.widget("resize_percent").setValue(50)
+    w.convert()
+    _wait_until_idle(qapp, w, timeout=60)
+    for i in range(4):
+        with Image.open(tmp_path / f"noise {i}.jpg") as im:
+            assert im.size == (100, 100)
+        assert "Done" in w.queue.state_text(i)
+    assert "Failed" in w.queue.state_text(4)
+    assert "broken.png" in w.last_summary and "4 of 5" in w.last_summary
+    # the chosen quality is remembered for next time
+    w2 = MainWindow(w.settings)
+    w2.add_files([srcs[0]])
+    w2.format_combo.setCurrentIndex(w2.format_combo.findData("jpeg"))
+    assert w2.options_panel.values()["quality"] == 15
+    w2.options_panel.reset()
+    assert w2.options_panel.values()["quality"] == 90
+    w.close()
+    w2.close()
+
+
+def test_cancel_batch_from_window(qapp, tmp_path):
+    from fixtures.samples import make_pdf
+
+    srcs = [make_pdf(tmp_path / f"long {i}.pdf", pages=30) for i in range(4)]
+    w = MainWindow(Settings())
+    w.interactive = False
+    w.add_files(srcs)
+    w.format_combo.setCurrentIndex(w.format_combo.findData("png"))
+    w.options_panel.widget("dpi").setValue(600)
+    w.convert()
+    import time
+
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < 1.5:
+        qapp.processEvents()
+        time.sleep(0.02)
+    w.cancel()
+    _wait_until_idle(qapp, w, timeout=15)
+    states = [w.queue.state_text(i) for i in range(4)]
+    assert any("Cancelled" in s for s in states)
+    assert "cancelled" in w.last_summary
+    assert not list(tmp_path.glob(".frmt-cnvrtr-*"))
+    w.close()

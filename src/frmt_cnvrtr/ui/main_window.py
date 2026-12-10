@@ -24,14 +24,18 @@ from PySide6.QtWidgets import (
 from frmt_cnvrtr import APP_NAME, __version__
 from frmt_cnvrtr.core import registry
 from frmt_cnvrtr.core.formats import FORMATS, all_extensions, detect
+from frmt_cnvrtr.core.registry import Option
 from frmt_cnvrtr.settings import Settings, save_settings
 from frmt_cnvrtr.ui import theme
 from frmt_cnvrtr.ui.drop_zone import DropZone
 from frmt_cnvrtr.ui.icons import app_icon
+from frmt_cnvrtr.ui.options_panel import OptionsPanel
+from frmt_cnvrtr.ui.queue_view import FileQueue
 from frmt_cnvrtr.ui.worker import ConvertWorker, Job, start_worker
 
 QUALITY_LABEL = {"high": "best quality", "good": "good quality", "medium": "approximate layout",
                  "basic": "basic – content only"}
+SUMMARY_MAX_FILES = 8
 
 
 class MainWindow(QMainWindow):
@@ -42,12 +46,13 @@ class MainWindow(QMainWindow):
         self.worker: ConvertWorker | None = None
         self.thread = None
         self.results: list = []
+        self._fractions: list[float] = []
         self.interactive = True  # tests switch this off to skip pop-up dialogs
         self.last_summary = ""
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(app_icon())
-        self.setMinimumSize(560, 460)
-        self.resize(680, 540)
+        self.setMinimumSize(600, 520)
+        self.resize(720, 620)
 
         self._build_menu()
         self._build_body()
@@ -97,18 +102,29 @@ class MainWindow(QMainWindow):
     def _build_body(self) -> None:
         central = QWidget()
         root = QVBoxLayout(central)
-        root.setContentsMargins(20, 16, 20, 16)
-        root.setSpacing(14)
+        root.setContentsMargins(20, 16, 20, 12)
+        root.setSpacing(10)
 
         self.drop_zone = DropZone()
         self.drop_zone.files_dropped.connect(self.add_files)
         self.drop_zone.clicked.connect(self.choose_files)
         root.addWidget(self.drop_zone, 1)
 
+        # "3 files added   [Add files…] [Clear list]"
+        files_row = QHBoxLayout()
         self.file_label = QLabel()
         self.file_label.setObjectName("Muted")
-        self.file_label.setWordWrap(True)
-        root.addWidget(self.file_label)
+        files_row.addWidget(self.file_label, 1)
+        self.clear_btn = QPushButton("Clear list")
+        self.clear_btn.clicked.connect(self.clear_files)
+        files_row.addWidget(self.clear_btn)
+        root.addLayout(files_row)
+
+        # The batch list (shown when there is more than one file)
+        self.queue = FileQueue()
+        self.queue.remove_requested.connect(self.remove_rows)
+        self.queue.hide()
+        root.addWidget(self.queue, 3)
 
         # Convert-to row
         fmt_row = QHBoxLayout()
@@ -121,6 +137,18 @@ class MainWindow(QMainWindow):
         fmt_row.addWidget(self.format_combo)
         fmt_row.addStretch(1)
         root.addLayout(fmt_row)
+
+        self.target_note = QLabel()
+        self.target_note.setObjectName("Muted")
+        self.target_note.setWordWrap(True)
+        root.addWidget(self.target_note)
+
+        # Quality / size options for the chosen conversion
+        self.options_panel = OptionsPanel()
+        self.options_panel.set_expanded(bool(self.settings.extra.get("options_expanded", False)))
+        self.options_panel.toggled.connect(self._on_options_toggled)
+        self.options_panel.hide()
+        root.addWidget(self.options_panel)
 
         # Output location
         out_row = QHBoxLayout()
@@ -140,12 +168,7 @@ class MainWindow(QMainWindow):
         # Connect only after the initial state is set, so start-up doesn't trigger it.
         self.rb_beside.toggled.connect(self._on_output_mode_changed)
 
-        self.target_note = QLabel()
-        self.target_note.setObjectName("Muted")
-        self.target_note.setWordWrap(True)
-        root.addWidget(self.target_note)
-
-        # Action row
+        # Action row: overall progress, Cancel, Convert / Convert All
         action_row = QHBoxLayout()
         self.progress = QProgressBar()
         self.progress.setRange(0, 1000)
@@ -164,7 +187,7 @@ class MainWindow(QMainWindow):
         self.convert_btn = QPushButton("Convert")
         self.convert_btn.setObjectName("Primary")
         self.convert_btn.setDefault(True)
-        self.convert_btn.clicked.connect(self.convert)
+        self.convert_btn.clicked.connect(lambda: self.convert())
         action_row.addWidget(self.convert_btn)
         root.addLayout(action_row)
 
@@ -174,15 +197,23 @@ class MainWindow(QMainWindow):
     # ----- state ----------------------------------------------------------
     def _refresh(self) -> None:
         n = len(self.files)
+        busy = self.worker is not None
         if n == 0:
             self.file_label.setText("No files added yet.")
         elif n == 1:
-            self.file_label.setText(f"1 file: {self.files[0].name}")
+            status = self.queue.state_text(0) if self.results else ""
+            self.file_label.setText(f"1 file: {self.files[0].name}" + (f"   {status}" if status else ""))
         else:
             self.file_label.setText(f"{n} files added.")
-        busy = self.worker is not None
+        self.queue.setVisible(n > 1)
+        self.queue.locked = busy
+        self.drop_zone.set_compact(n > 1)
+        self.clear_btn.setVisible(n > 0)
+        self.clear_btn.setEnabled(not busy)
         has_formats = self.format_combo.count() > 0
         self.format_combo.setEnabled(n > 0 and has_formats and not busy)
+        self.options_panel.setEnabled(not busy)
+        self.convert_btn.setText("Convert All" if n > 1 else "Convert")
         self.convert_btn.setEnabled(n > 0 and has_formats and not busy)
         self.drop_zone.setEnabled(not busy)
         self.rb_beside.setEnabled(not busy)
@@ -192,13 +223,27 @@ class MainWindow(QMainWindow):
         self.folder_btn.setToolTip(folder)
         self.folder_btn.setEnabled(self.rb_folder.isChecked() and not busy)
 
+    def _files_changed(self) -> None:
+        self.results = []
+        self.queue.set_files(self.files)
+        self._update_targets()
+        self._refresh()
+
     def add_files(self, paths: list[Path]) -> None:
         if self.worker is not None:
             return
+        paths = list(paths)  # may grow when a folder is dropped
         unsupported: list[str] = []
         skipped = 0
         for p in paths:
-            if not p.is_file() or p in self.files:
+            if p.is_dir():
+                # A dropped folder: add the supported files directly inside it.
+                inner = sorted(c for c in p.iterdir() if c.is_file() and detect(c))
+                if inner:
+                    paths.extend(inner)
+                else:
+                    skipped += 1
+            elif not p.is_file() or p in self.files:
                 skipped += 1
             elif detect(p) is None:
                 unsupported.append(p.name)
@@ -206,26 +251,31 @@ class MainWindow(QMainWindow):
                 self.files.append(p)
         if unsupported:
             names = ", ".join(unsupported[:3]) + ("…" if len(unsupported) > 3 else "")
-            QMessageBox.information(
-                self, APP_NAME,
+            self._info(
                 f"These files are not a type {APP_NAME} can convert yet:\n{names}\n\n"
-                "Supported: " + ", ".join(e.lstrip(".").upper() for e in all_extensions()),
+                "Supported: " + ", ".join(e.lstrip(".").upper() for e in all_extensions())
             )
         if skipped:
             self.statusBar().showMessage(
-                f"Skipped {skipped} item(s) that are folders, missing, or already added.", 6000
+                f"Skipped {skipped} item(s) that are missing, empty folders, or already added.", 6000
             )
         if self.files:
             self.settings.last_input_dir = str(self.files[-1].parent)
-        self._update_targets()
-        self._refresh()
+        self._files_changed()
+
+    def remove_rows(self, rows: list[int]) -> None:
+        if self.worker is not None:
+            return
+        for r in sorted(rows, reverse=True):
+            if 0 <= r < len(self.files):
+                del self.files[r]
+        self._files_changed()
 
     def clear_files(self) -> None:
         if self.worker is not None:
             return
         self.files.clear()
-        self._update_targets()
-        self._refresh()
+        self._files_changed()
 
     def _update_targets(self) -> None:
         """Fill 'Convert to' with targets valid for every added file."""
@@ -246,13 +296,25 @@ class MainWindow(QMainWindow):
                 "These files are of different kinds and have no output format in common. "
                 "Convert them in separate groups."
             )
+            self.options_panel.set_options([])
         else:
             self._on_target_changed()
+
+    def _current_options(self) -> list[Option]:
+        """Options for the chosen target, merged across the kinds of files added."""
+        fmt = self.format_combo.currentData()
+        merged: dict[str, Option] = {}
+        for src in sorted({detect(p) for p in self.files} - {None}):
+            conv = registry.find(src, fmt) if fmt else None
+            for opt in conv.options(src, fmt) if conv else []:
+                merged.setdefault(opt.key, opt)
+        return list(merged.values())
 
     def _on_target_changed(self, *_args) -> None:
         fmt = self.format_combo.currentData()
         if not fmt or not self.files:
             self.target_note.setText("")
+            self.options_panel.set_options([])
             return
         notes = []
         for src in sorted({detect(p) for p in self.files}):
@@ -264,10 +326,18 @@ class MainWindow(QMainWindow):
                     notes.append(f"{FORMATS[src].label} → {FORMATS[fmt].label}: "
                                  f"{QUALITY_LABEL.get(q, q)}{'; ' + note if note else ''}.")
         self.target_note.setText("  ".join(notes))
+        saved = self.settings.extra.get("options", {}).get(fmt, {})
+        self.options_panel.set_options(self._current_options(), saved if isinstance(saved, dict) else {})
+
+    def _on_options_toggled(self, on: bool) -> None:
+        self.settings.extra["options_expanded"] = on
+        self._persist()
 
     def choose_files(self) -> None:
+        exts = " ".join(f"*{e}" for e in all_extensions())
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "Choose files to convert", self.settings.last_input_dir or str(Path.home())
+            self, "Choose files to convert", self.settings.last_input_dir or str(Path.home()),
+            f"Supported files ({exts});;All files (*)",
         )
         if paths:
             self.add_files([Path(p) for p in paths])
@@ -303,14 +373,21 @@ class MainWindow(QMainWindow):
         target = self.format_combo.currentData()
         if not self.files or not target or self.worker is not None:
             return
-        jobs = [Job(p, target, self._dest_for(p), {}) for p in self.files]
+        options = self.options_panel.values()
+        self.settings.extra.setdefault("options", {})[target] = options
+        self._persist()
+        jobs = [Job(p, target, self._dest_for(p), options) for p in self.files]
         self.results = [None] * len(jobs)
+        self._fractions = [0.0] * len(jobs)
+        self.queue.set_files(self.files)
         self.worker = ConvertWorker(jobs, inline=inline)
+        self.worker.job_started.connect(self._on_job_started)
         self.worker.progress.connect(self._on_progress)
         self.worker.job_finished.connect(self._on_job_finished)
         self.worker.all_finished.connect(self._on_all_finished)
         self.progress.setValue(0)
         self.progress.show()
+        self.progress_label.setText("Starting…")
         self.progress_label.show()
         self.cancel_btn.show()
         self.cancel_btn.setEnabled(True)
@@ -324,17 +401,39 @@ class MainWindow(QMainWindow):
             self.cancel_btn.setEnabled(False)
             self.progress_label.setText("Cancelling…")
 
+    def _update_overall(self) -> None:
+        n = len(self._fractions) or 1
+        self.progress.setValue(int(1000 * sum(self._fractions) / n))
+        done = sum(1 for r in self.results if r is not None)
+        if self.worker is not None and not self.worker.cancelled:
+            self.progress_label.setText(f"{done} of {n} done" if n > 1 else "Converting…")
+
+    def _on_job_started(self, index: int) -> None:
+        self.queue.set_state(index, "running")
+        self.queue.set_progress(index, 0.0)
+
     def _on_progress(self, index: int, fraction: float, message: str) -> None:
-        n = len(self.results) or 1
-        self.progress.setValue(int(1000 * (index + fraction) / n))
-        name = self.files[index].name if index < len(self.files) else ""
-        prefix = f"File {index + 1} of {n}: " if n > 1 else ""
-        self.progress_label.setText(f"{prefix}{_elide_path(name, 40)}")
+        if index < len(self._fractions) and self.results[index] is None:
+            self._fractions[index] = fraction
+            self.queue.set_progress(index, fraction)
+            if len(self.files) == 1:
+                self.progress_label.setText(message or "Converting…")
+                self.progress.setValue(int(1000 * fraction))
+                return
+            self._update_overall()
 
     def _on_job_finished(self, index: int, result) -> None:
         self.results[index] = result
-        n = len(self.results) or 1
-        self.progress.setValue(int(1000 * (index + 1) / n))
+        self._fractions[index] = 1.0
+        if result.status == "ok":
+            state = "warning" if result.warnings else "ok"
+            tip = "\n".join(f"• {w}" for w in result.warnings)
+        elif result.status == "failed":
+            state, tip = "failed", result.error
+        else:
+            state, tip = "cancelled", "Stopped before it finished; nothing was saved."
+        self.queue.set_state(index, state, tip, result.outputs)
+        self._update_overall()
 
     def _on_all_finished(self, cancelled: bool) -> None:
         if self.thread is not None:
@@ -373,12 +472,21 @@ class MainWindow(QMainWindow):
         if cancelled:
             lines.append("<p>Conversion was cancelled. Files that weren't finished were not saved.</p>")
         if ok:
-            lines.append(f"<p>{len(ok)} file(s) converted.</p>")
+            lines.append(f"<p>{len(ok)} of {len(self.results)} file(s) converted.</p>")
+        shown = 0
         for src, r in failed:
-            lines.append(f"<p><b>✗ {_html(src.name)}</b><br>{_html(r.error)}</p>")
+            if shown < SUMMARY_MAX_FILES:
+                lines.append(f"<p><b>✗ {_html(src.name)}</b><br>{_html(r.error)}</p>")
+            shown += 1
         for src, r in warned:
-            items = "".join(f"<li>{_html(w)}</li>" for w in r.warnings)
-            lines.append(f"<p><b>⚠ {_html(src.name)}</b> converted, but please check:</p><ul>{items}</ul>")
+            if shown < SUMMARY_MAX_FILES:
+                items = "".join(f"<li>{_html(w)}</li>" for w in r.warnings)
+                lines.append(f"<p><b>⚠ {_html(src.name)}</b> converted, but please check:</p>"
+                             f"<ul>{items}</ul>")
+            shown += 1
+        if shown > SUMMARY_MAX_FILES:
+            lines.append(f"<p>…and {shown - SUMMARY_MAX_FILES} more. Point at a file in the list to see "
+                         "its details.</p>")
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Warning if failed or warned else QMessageBox.Icon.Information)
         box.setWindowTitle(APP_NAME)
@@ -394,6 +502,11 @@ class MainWindow(QMainWindow):
         self.last_summary = box.text()
         if self.interactive:
             box.exec()
+
+    def _info(self, text: str) -> None:
+        self.last_summary = text
+        if self.interactive:
+            QMessageBox.information(self, APP_NAME, text)
 
     def _add_open_folder_button(self, box: QMessageBox, folder: Path) -> None:
         btn = box.addButton("Open folder", QMessageBox.ButtonRole.ActionRole)

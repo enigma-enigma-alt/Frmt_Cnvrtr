@@ -22,7 +22,7 @@ class DropZone(QFrame):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAccessibleName("Drop files here or click to choose files")
 
-        title = QLabel("Drop files here")
+        self.title = title = QLabel("Drop files here")
         title.setObjectName("DropZoneTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.subtitle = QLabel("or click to choose files")
@@ -35,6 +35,13 @@ class DropZone(QFrame):
         layout.addWidget(title)
         layout.addWidget(self.subtitle)
         layout.addStretch(1)
+
+    def set_compact(self, compact: bool) -> None:
+        """Smaller once files have been added, so the list gets the room."""
+        self.setMinimumHeight(64 if compact else 180)
+        self.setMaximumHeight(80 if compact else 16777215)
+        self.title.setText("Drop more files here" if compact else "Drop files here")
+        self.subtitle.setText("or click to add files" if compact else "or click to choose files")
 
     def _set_hover(self, on: bool) -> None:
         self.setProperty("hover", "true" if on else "false")
