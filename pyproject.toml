@@ -1,0 +1,21 @@
+[project]
+name = "frmt-cnvrtr"
+dynamic = ["version"]
+description = "Offline file format converter for Windows"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+
+[tool.setuptools.dynamic]
+version = { attr = "frmt_cnvrtr.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N"]

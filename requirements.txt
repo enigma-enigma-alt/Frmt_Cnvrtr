@@ -1,0 +1,4 @@
+# Libraries bundled inside the app. Versions are pinned so every build is identical.
+# Every entry must also be listed in THIRD_PARTY_NOTICES.md.
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1

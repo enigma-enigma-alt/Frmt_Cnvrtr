@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build output (created by build.ps1 / GitHub Actions; never commit)
+build/
+dist/
+installer/Output/
+*.exe
+*.msi
+*.zip
+*.spec.bak
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local notes that must never be committed
+*.prompt.md
+prompt*.md
+.local/
