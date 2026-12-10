@@ -23,4 +23,9 @@ One line per decision, newest at the bottom.
 - 2026-12-11 — **PDF reading uses pdfplumber (MIT)**, structure inferred from font sizes and positions; headers/footers removed only if repeated in the top/bottom 9 % of most pages.
 - 2026-12-11 — **Never download anything while converting**: online images in HTML/Markdown are left out with a warning; local images only from the document's own folder (so a hostile HTML file can't pull other files from your PC into its output).
 - 2026-12-11 — **Non-UTF-8 text files are read in Windows' own code page** (e.g. Windows-1252); automatic detection guessed wrongly on short files.
+- 2026-12-11 — **CSV files are written as UTF-8 with a BOM by default**: without it, Excel shows accented letters wrongly. A plain-UTF-8 option exists.
+- 2026-12-11 — **CSV → XLSX turns number-looking text into numbers**, except values with leading zeros or more than 15 digits (codes, phone numbers, IDs), which stay text.
+- 2026-12-11 — **PowerPoint → PDF is a "handout", not a visual copy**: drawing slides exactly needs LibreOffice. The app always warns about this.
+- 2026-12-11 — **No warning for things that are always true** (e.g. "charts aren't included"): those are shown as a hint next to the format instead, so real warnings stand out.
+- 2026-12-11 — **defusedxml is bundled** so openpyxl reads Excel XML safely (it uses it automatically when present).
 - 2026-12-11 — **Scanned PDFs**: to TXT/MD/HTML → clear error (no OCR yet); to DOCX → each page added as a picture, with a warning.

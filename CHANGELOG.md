@@ -18,3 +18,6 @@ All notable changes to Frmt Cnvrtr are listed here.
 - PDF → Word/HTML/Markdown/text rebuilds headings, paragraphs, lists and tables, and removes
   repeated headers, footers and page numbers.
 - Scanned PDFs are recognised and explained instead of producing empty files.
+- Excel (XLSX) ↔ CSV, and Excel/CSV → PDF, HTML and Markdown tables.
+- PowerPoint (PPTX) → text, Markdown, HTML and PDF handouts (with speaker notes).
+- PDF → PowerPoint (each page as a picture slide).

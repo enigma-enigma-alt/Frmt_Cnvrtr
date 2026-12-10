@@ -21,6 +21,10 @@ reproduced or linked below. This file ships with the app.
 | markdown-it-py, mdurl | 4.3.0, 0.1.2 | MIT | Reading Markdown |
 | markdownify | 1.2.4 | MIT | Writing Markdown |
 | Beautiful Soup 4, soupsieve | 4.15.0, 4.1.4 | MIT | Reading and cleaning HTML |
+| openpyxl, et_xmlfile | 3.1.5, 2.0.0 | MIT | Reading and writing Excel (.xlsx) files |
+| defusedxml | 0.7.1 | PSF-2.0 | Safe XML parsing for Excel files |
+| python-pptx | 1.0.2 | MIT | Reading and writing PowerPoint (.pptx) files |
+| XlsxWriter | 3.3.5 | BSD-2-Clause | Required by python-pptx |
 | PDFium (inside pypdfium2) | 159.0.8149.0 | BSD-3-Clause, with bundled FreeType (FTL), libjpeg-turbo (IJG/BSD), libpng, libtiff, zlib, OpenJPEG (BSD-2), lcms2 (MIT), ICU (Unicode), HarfBuzz (MIT), Abseil (Apache-2.0) | Opening and rendering PDF pages |
 
 ## GNU Lesser General Public License v3 (Qt for Python)
