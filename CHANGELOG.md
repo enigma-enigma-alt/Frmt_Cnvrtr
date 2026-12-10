@@ -14,3 +14,7 @@ All notable changes to Frmt Cnvrtr are listed here.
 - "Convert to" shows only the formats that make sense for the added files, with a quality hint.
 - Progress bar and Cancel button; a summary at the end with clear warnings and an "Open folder" button.
 - Existing files are never overwritten; a " (1)" is added to the new file's name instead.
+- Document conversions between PDF, Word (DOCX), Markdown, plain text and HTML (20 combinations).
+- PDF → Word/HTML/Markdown/text rebuilds headings, paragraphs, lists and tables, and removes
+  repeated headers, footers and page numbers.
+- Scanned PDFs are recognised and explained instead of producing empty files.

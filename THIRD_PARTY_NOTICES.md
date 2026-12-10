@@ -9,6 +9,18 @@ reproduced or linked below. This file ships with the app.
 | Qt for Python (PySide6-Essentials, shiboken6) | 6.12.1 | LGPL-3.0 | User interface; shipped as separate, replaceable library files |
 | Pillow | 13.0.0 | MIT-CMU (HPND) | Reading and writing images |
 | pypdfium2 | 5.15.2 | Apache-2.0 / BSD-3-Clause | Python access to PDFium |
+| pdfplumber | 0.11.11 | MIT | Reading text and tables from PDFs |
+| pdfminer.six | 20260107 | MIT | PDF parsing (used by pdfplumber) |
+| cryptography (includes OpenSSL) | 51.0.1 | Apache-2.0 or BSD-3-Clause; OpenSSL: Apache-2.0 | Opening encrypted PDFs (used by pdfminer.six) |
+| cffi, pycparser | 2.1.1, 3.12 | MIT-0, BSD-3-Clause | Support libraries for cryptography |
+| charset-normalizer | 3.5.3 | MIT | Detecting text encodings |
+| python-docx | 1.2.0 | MIT | Writing Word (.docx) files |
+| lxml (includes libxml2, libxslt) | 6.2.1 | BSD-3-Clause; libxml2/libxslt: MIT | XML handling for Word files |
+| typing_extensions | 4.16.0 | PSF-2.0 | Support library for python-docx |
+| mammoth, cobble | 1.13.1, 0.1.4 | BSD-2-Clause | Reading Word (.docx) files |
+| markdown-it-py, mdurl | 4.3.0, 0.1.2 | MIT | Reading Markdown |
+| markdownify | 1.2.4 | MIT | Writing Markdown |
+| Beautiful Soup 4, soupsieve | 4.15.0, 4.1.4 | MIT | Reading and cleaning HTML |
 | PDFium (inside pypdfium2) | 159.0.8149.0 | BSD-3-Clause, with bundled FreeType (FTL), libjpeg-turbo (IJG/BSD), libpng, libtiff, zlib, OpenJPEG (BSD-2), lcms2 (MIT), ICU (Unicode), HarfBuzz (MIT), Abseil (Apache-2.0) | Opening and rendering PDF pages |
 
 ## GNU Lesser General Public License v3 (Qt for Python)
